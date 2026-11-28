@@ -149,7 +149,6 @@ class Fine {
 }
 
 
-CirculationController "1" -- "1" EmailSender
 
 StudentController "1" -- "1" Catalog
 CirculationController "1" -- "1" Catalog

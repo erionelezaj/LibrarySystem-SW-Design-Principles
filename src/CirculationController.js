@@ -1,8 +1,7 @@
 export class CirculationController {
-    constructor(catalog, settings, notifier) {
+    constructor(catalog, settings) {
         this.catalog = catalog;
         this.settings = settings;
-        this.notifier = notifier;
     }
     lendCopy(barcode, student) {
         const copy = this.catalog.findCopy(barcode);
