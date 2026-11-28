@@ -1,5 +1,4 @@
 import { Book } from "./Book.js";
-import { LibrarySettings } from "./LibrarySettings.js";
 
 export class Catalog {
     constructor(holdNotifier) {
@@ -28,7 +27,13 @@ export class Catalog {
     }
 
     findBook(isbn) {
-        return this.books.find(book => book.isbn === isbn) ?? null;
+        const book = this.books.find(book => book.isbn === isbn);
+
+        if (!book) {
+            return null;
+        }
+
+        return book;
     }
 
     addBook(title, isbn, author) {
@@ -61,17 +66,20 @@ export class Catalog {
 
     findExpiredHolds(today) {
         const expiredHolds = [];
-        const settings = LibrarySettings.getInstance();
 
         for (const book of this.books) {
             for (const reservation of book.getReservations()) {
-                const holdDueDate = reservation.holdDueDate;
-
-                if (!reservation.getCopy() || !holdDueDate) {
+                if (!reservation.getCopy() || !reservation.holdDueDate) {
                     continue;
                 }
 
-                if (holdDueDate < today && !settings.isSameDay(holdDueDate, today)) {
+                const due = new Date(reservation.holdDueDate);
+                const now = new Date(today);
+
+                due.setHours(0, 0, 0, 0);
+                now.setHours(0, 0, 0, 0);
+
+                if (due < now) {
                     expiredHolds.push(reservation);
                 }
             }
