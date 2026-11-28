@@ -3,6 +3,7 @@ actor Student as Actor
 participant ":LibraryRenderer" as UI
 participant ":StudentController" as Controller
 participant "b:Book (Subject)" as Book
+participant "r:Reservation" as Reservation
 participant "s:Student" as Student
 participant ":LibrarySettings" as Settings
 participant "c:Copy" as Copy
@@ -26,11 +27,10 @@ alt book withdrawn, or s already has an active reservation for b
     Controller --> UI: null
     UI --> Actor: "This book cannot be reserved"
 else reservation allowed
-    create participant "r:Reservation" as Reservation
     Book -> Reservation: new Reservation(s, b, today)
     note right of Reservation: status = waiting
     Book -> Book: add r to the waiting line
-    Book -> Student: getReservations().push(r)
+    Book -> Student: addReservation(r)
     Book --> Controller: r
 
     Controller -> Book: findAvailableCopy()
