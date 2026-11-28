@@ -18,21 +18,26 @@ export class Copy {
         }
 
         const loan = new Loan(s, dueDate);
-        const studentLoans = s.getLoans();
-        const reservation = this.#activeHold();
+        const reservation = this.activeHold();
 
         if (reservation) {
             reservation.complete();
         }
 
         this.loans.push(loan);
-        studentLoans.push(loan);
+        s.addLoan(loan);
 
         return loan;
     }
 
     currentLoan() {
-        return this.loans.find(loan => loan.returnedDate === null) ?? null;
+        const loan = this.loans.find(l => l.returnedDate === null);
+
+        if (!loan) {
+            return null;
+        }
+
+        return loan;
     }
 
     markDamaged() {
@@ -49,12 +54,12 @@ export class Copy {
             return false;
         }
 
-        const reservation = this.#activeHold();
+        const reservation = this.activeHold();
         return !reservation || reservation.getStudent() === s;
     }
 
     isInUse() {
-        return this.currentLoan() !== null || this.#activeHold() !== null;
+        return this.currentLoan() !== null || this.activeHold() !== null;
     }
 
     getBook() {
@@ -70,15 +75,20 @@ export class Copy {
             return "On loan";
         }
 
-        if (this.#activeHold()) {
+        if (this.activeHold()) {
             return "On hold";
         }
 
         return "Available";
     }
 
-    #activeHold() {
-        return this.book.getReservations()
-            .find(reservation => reservation.getCopy() === this) ?? null;
+    activeHold() {
+        const reservation = this.book.getReservations().find(r => r.getCopy() === this);
+
+        if (!reservation) {
+            return null;
+        }
+
+        return reservation;
     }
 }
