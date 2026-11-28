@@ -1,50 +1,80 @@
 @startuml SequenceReserveBook
 actor Student as Actor
-participant ":LibraryController" as Controller
-participant "b:Book" as Book
+participant ":LibraryRenderer" as UI
+participant ":StudentController" as Controller
+participant "b:Book (Subject)" as Book
 participant "r:Reservation" as Reservation
-participant ":LibrarySettings" as Settings
 participant "s:Student" as Student
-participant ":EmailSender" as Email
+participant ":LibrarySettings" as Settings
+participant "c:Copy" as Copy
+participant ":HoldNotifier (HoldObserver)" as Observer
+participant ":EmailAdapter (NotificationSender)" as Adapter
+participant ":EmailService" as Service
 
-Actor -> Controller: reserveBook(s, b)
+note over UI,Service
+Book subscriptions are set up once at start-up
+(Catalog.addBook calls book.subscribe(holdNotifier)), before this use case.
+end note
+
+Actor -> UI: click "Reserve"
+UI -> Controller: reserveBook(s, b)
 activate Controller
 
-Controller -> Book: reserve(s)
-activate Book
-Book -> Reservation: new Reservation(s, today)
-activate Reservation
-Reservation --> Book: r
-deactivate Reservation
-Book --> Controller: r
-deactivate Book
+Controller -> Book: reserve(s, today)
 
-Controller -> Book: findAvailableCopy()
-activate Book
-Book --> Controller: c
-deactivate Book
+alt book withdrawn, or s already has an active reservation for b
+    Book --> Controller: null
+    Controller --> UI: null
+    UI --> Actor: "This book cannot be reserved"
+else reservation allowed
+    Book -> Reservation: new Reservation(s, b, today)
+    note right of Reservation: status = waiting
+    Book -> Book: add r to the waiting line
+    Book -> Student: addReservation(r)
+    Book --> Controller: r
 
-opt c != null
-    Controller -> Settings: calculateHoldDueDate(today)
-    activate Settings
-    Settings --> Controller: holdDueDate
-    deactivate Settings
+    Controller -> Book: findAvailableCopy()
+    activate Book
+    loop each copy of b
+        Book -> Copy: isAvailable()
+        Copy --> Book: true / false
+    end
+    Book --> Controller: c (or null)
+    deactivate Book
 
-    Controller -> Reservation: hold(holdDueDate, c)
-    activate Reservation
-    deactivate Reservation
+    opt c != null (a copy is on the shelf)
+        Controller -> Book: nextReservation()
+        Book --> Controller: next (first waiting reservation, usually r)
+        Controller -> Settings: calculateHoldDueDate(today)
+        Settings --> Controller: holdDueDate
+        Controller -> Reservation: hold(holdDueDate, c)
+        Reservation --> Controller: true (status = on hold)
 
-    Controller -> Student: getEmail()
-    activate Student
-    Student --> Controller: emailAddr
-    deactivate Student
+        opt hold succeeded
+            Controller -> Book: notify(next)
+            activate Book
+            loop each subscribed HoldObserver
+                Book -> Observer: notify(next)
+                activate Observer
+                Observer -> Reservation: getStudent()
+                Reservation --> Observer: s
+                Observer -> Reservation: getBook().getTitle()
+                Reservation --> Observer: title
+                Observer -> Student: getEmail()
+                Student --> Observer: email
+                Observer -> Adapter: sendTo(email, message)
+                Adapter -> Service: deliver({recipients: [email], subject, body})
+                deactivate Observer
+            end
+            deactivate Book
+        end
+    end
 
-    Controller -> Email: sendTo(emailAddr, "Your reserved copy is ready")
-    activate Email
-    deactivate Email
+    Controller --> UI: r
+    UI -> Reservation: getStatus()
+    Reservation --> UI: "on hold" / "waiting"
+    UI --> Actor: "On hold until <date>" or "You are in the waiting line"
 end
-
-Controller --> Actor: r
 deactivate Controller
 
 @enduml

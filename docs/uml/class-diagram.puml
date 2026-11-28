@@ -15,7 +15,7 @@ class StudentController {
     + checkAvailability(b: Book): boolean
     + viewStudentReservations(s: Student): Reservation[]
     + reserveBook(s: Student, b: Book): Reservation
-    + cancelReservation(r: Reservation)
+    + cancelReservation(r: Reservation): boolean
     + viewLoans(s: Student): Loan[]
     + viewFines(s: Student): Fine[]
 
@@ -67,15 +67,26 @@ class Book {
     - author: String
     - withdrawn: boolean
     + isAvailable(): boolean
-    + reserve(s: Student): Reservation
+    + reserve(s: Student, today: Date): Reservation
     + nextReservation(): Reservation
     + getReservations(): Reservation[]
+    + subscribe(o: HoldObserver)
+    + notify(r: Reservation)
+    + getTitle(): String
     + addCopy(barcode: String): Copy
     + getCopies(): Copy[]
     + findAvailableCopy(): Copy
     + edit(title: String, author: String)
     + canBeWithdrawn(): boolean
     + withdraw()
+}
+
+interface HoldObserver {
+    + notify(r: Reservation)
+}
+
+class HoldNotifier {
+    + notify(r: Reservation)
 }
 
 class Student {
@@ -92,12 +103,17 @@ class Reservation {
     - reservedOn: Date
     - holdDueDate: Date
     - status: String
-    + hold(holdDueDate: Date, c: Copy)
-    + expire(today: Date)
-    + cancel()
+    + hold(holdDueDate: Date, c: Copy): boolean
+    + expire(today: Date): boolean
+    + cancel(): boolean
+    + complete(): boolean
+    + isWaiting(): boolean
+    + isActive(): boolean
     + getStudent(): Student
-    + complete()
+    + getBook(): Book
     + getCopy(): Copy
+    + getStatus(): String
+    + getHoldDueDate(): Date
 }
 
 class Copy {
@@ -133,7 +149,6 @@ class Fine {
 }
 
 
-StudentController "1" -- "1" EmailSender
 CirculationController "1" -- "1" EmailSender
 
 StudentController "1" -- "1" Catalog
@@ -160,7 +175,10 @@ ReminderScheduler ..> Reservation
 Catalog "1" *-- "0..*" Book
 Catalog ..> Copy
 
-Book "1" *-- "0..* {ordered}" Reservation : waitingLine
+Book "1" -- "0..* {ordered}" Reservation : waitingLine
+Book --> "0..*" HoldObserver : observers
+HoldObserver <|.. HoldNotifier
+HoldNotifier ..> Reservation
 Book "1" *-- "0..*" Copy : has
 Reservation "0..1" -- "0..1" Copy : holds
 
