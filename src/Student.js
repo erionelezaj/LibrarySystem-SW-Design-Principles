@@ -11,17 +11,25 @@ export class Student {
         return this.loans;
     }
 
+    addLoan(loan) {
+        this.loans.push(loan);
+    }
+
     getReservations() {
         return this.reservations;
+    }
+
+    addReservation(reservation) {
+        this.reservations.push(reservation);
     }
 
     getFines() {
         const fines = [];
 
         for (const loan of this.loans) {
-            const fine = loan.getFine?.();
+            const fine = loan.getFine();
 
-            if (fine != null) {
+            if (fine !== null) {
                 fines.push(fine);
             }
         }
