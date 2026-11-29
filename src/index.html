@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Library System</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+        }
+
+        section {
+            margin-bottom: 16px;
+        }
+
+        button {
+            margin: 2px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Library System</h1>
+
+    <nav>
+        <button id="btnStudent">Student</button>
+        <button id="btnDesk">Desk</button>
+        <button id="btnLibrarian">Librarian</button>
+    </nav>
+
+    <p id="message"></p>
+
+    <div id="studentScreen">
+        <h2>Student</h2>
+        <select id="studentSelect" aria-label="Student"></select>
+
+        <section>
+            <h3>Search books</h3>
+            <input id="searchInput" placeholder="Title">
+            <button id="searchBtn">Search</button>
+            <ul id="searchResults"></ul>
+        </section>
+
+        <section>
+            <h3>My reservations</h3>
+            <ul id="myReservations"></ul>
+        </section>
+
+        <section>
+            <h3>My loans</h3>
+            <ul id="myLoans"></ul>
+        </section>
+
+        <section>
+            <h3>My fines</h3>
+            <ul id="myFines"></ul>
+        </section>
+    </div>
+
+    <div id="deskScreen">
+        <h2>Circulation Desk</h2>
+        <select id="deskStudentSelect" aria-label="Student at the circulation desk"></select>
+
+        <section>
+            <h3>Lend copy</h3>
+            <input id="lendBarcode" placeholder="Barcode">
+            <button id="lendBtn">Lend</button>
+        </section>
+
+        <section>
+            <h3>Return copy</h3>
+            <input id="returnBarcode" placeholder="Barcode">
+            <button id="returnBtn">Return</button>
+        </section>
+
+        <section>
+            <h3>Student fines</h3>
+            <button id="deskFinesBtn">Show fines</button>
+            <ul id="deskFines"></ul>
+        </section>
+
+        <section>
+            <h3>Book reservations</h3>
+            <input id="resIsbn" placeholder="ISBN">
+            <button id="resBtn">Show</button>
+            <ul id="bookReservations"></ul>
+        </section>
+    </div>
+
+    <div id="librarianScreen">
+        <h2>Librarian</h2>
+
+        <section>
+            <h3>Add book</h3>
+            <input id="addTitle" placeholder="Title">
+            <input id="addIsbn" placeholder="ISBN">
+            <input id="addAuthor" placeholder="Author">
+            <button id="addBookBtn">Add</button>
+        </section>
+
+        <section>
+            <h3>Edit book</h3>
+            <input id="editIsbn" placeholder="ISBN">
+            <input id="editTitle" placeholder="New title">
+            <input id="editAuthor" placeholder="New author">
+            <button id="editBookBtn">Save</button>
+        </section>
+
+        <section>
+            <h3>Remove book</h3>
+            <input id="removeIsbn" placeholder="ISBN">
+            <button id="removeBookBtn">Remove</button>
+        </section>
+
+        <section>
+            <h3>Add copy</h3>
+            <input id="copyIsbn" placeholder="ISBN">
+            <input id="copyBarcode" placeholder="Barcode">
+            <button id="addCopyBtn">Add copy</button>
+        </section>
+
+        <section>
+            <h3>Mark copy damaged</h3>
+            <input id="damagedBarcode" placeholder="Barcode">
+            <button id="damagedBtn">Mark damaged</button>
+        </section>
+
+        <section>
+            <h3>View copies</h3>
+            <input id="viewIsbn" placeholder="ISBN">
+            <button id="viewCopiesBtn">Show</button>
+            <ul id="copyList"></ul>
+        </section>
+
+        <section>
+            <h3>Settings</h3>
+            <label for="loanPeriod">Loan period (days)</label>
+            <input id="loanPeriod" type="number">
+            <label for="holdPeriod">Hold period (days)</label>
+            <input id="holdPeriod" type="number">
+            <label for="fineRate">Fine per day</label>
+            <input id="fineRate" type="number" step="0.01">
+            <button id="saveSettingsBtn">Save</button>
+        </section>
+    </div>
+
+    <script type="module" src="src/main.js"></script>
+</body>
+</html>
