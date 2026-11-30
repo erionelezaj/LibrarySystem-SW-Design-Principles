@@ -14,11 +14,6 @@ participant "student:Student" as Student
 participant ":EmailAdapter (NotificationSender)" as Adapter
 participant ":EmailService" as Service
 
-note over UI,Service
-Book subscriptions are set up once at start-up
-(Catalog.addBook calls book.subscribe(holdNotifier)), before this use case.
-end note
-
 Staff -> UI: scan return
 UI -> Controller: returnCopy(barcode)
 activate Controller

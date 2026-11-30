@@ -27,7 +27,6 @@ else copy was found
     alt copy is on loan
         Copy --> Controller: false
     else copy is not on loan
-        note right of Copy: damaged = true
         Copy --> Controller: true
     end
     deactivate Copy
