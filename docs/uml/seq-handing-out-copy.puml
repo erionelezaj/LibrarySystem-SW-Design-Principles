@@ -7,6 +7,7 @@ participant "c:Copy" as copy
 participant ":Reservation" as reservation
 participant "l:Loan" as loan
 participant ":LibrarySettings"  as settings
+participant "s:Student" as student
 
 
 
@@ -37,6 +38,10 @@ alt  can lend
     activate loan
     loan --> copy: l
     deactivate loan
+
+    copy -> student: addLoan(l)
+    activate student
+    deactivate student
 
     opt copy was on hold for this student
         copy  -> reservation: complete()

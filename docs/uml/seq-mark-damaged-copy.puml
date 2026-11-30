@@ -3,7 +3,7 @@
 
 actor Librarian
 
-participant ":LibraryController" as Controller
+participant ":CollectionController" as Controller
 participant ":Catalog" as Catalog
 participant "c:Copy" as Copy
 
@@ -15,20 +15,24 @@ activate Catalog
 Catalog --> Controller: c
 deactivate Catalog
 
-Controller -> Copy: currentLoan()
-activate Copy
-Copy --> Controller: l
-deactivate Copy
+alt copy was not found
+    Controller --> Librarian: false (refused)
 
-alt l != null (copy is on loan)
-    Controller --> Librarian: refused
-
-else l == null (copy is not on loan)
+else copy was found
     Controller -> Copy: markDamaged()
     activate Copy
+
+    Copy -> Copy: currentLoan()
+
+    alt copy is on loan
+        Copy --> Controller: false
+    else copy is not on loan
+        note right of Copy: damaged = true
+        Copy --> Controller: true
+    end
     deactivate Copy
 
-    Controller --> Librarian: copy marked damaged
+    Controller --> Librarian: true / false
 end
 
 deactivate Controller

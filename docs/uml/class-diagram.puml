@@ -1,11 +1,15 @@
 @startuml LibrarySystem
 
+class LibraryRenderer {
+    + start()
+}
+
 class CollectionController {
-    + addBook(title: String, isbn: String, author: String)
-    + editBook(isbn: String, title: String, author: String)
-    + removeBook(isbn: String)
-    + addCopy(isbn: String, barcode: String)
-    + markDamagedCopy(barcode: String)
+    + addBook(title: String, isbn: String, author: String): Book
+    + editBook(isbn: String, title: String, author: String): boolean
+    + removeBook(isbn: String): boolean
+    + addCopy(isbn: String, barcode: String): Copy
+    + markDamagedCopy(barcode: String): boolean
     + viewCopies(isbn: String): Copy[]
     + changeSettings(loanPeriod: int, holdPeriod: int, fineRate: double)
 }
@@ -18,15 +22,15 @@ class StudentController {
     + cancelReservation(r: Reservation): boolean
     + viewLoans(s: Student): Loan[]
     + viewFines(s: Student): Fine[]
-
+    + holdForNext(b: Book, c: Copy, today: Date)
 }
 
 class CirculationController {
     + lendCopy(barcode: String, s: Student): Loan
     + returnCopy(barcode: String): Fine
     + viewFines(s: Student): Fine[]
-    + waiveFine(f: Fine)
-    + payFine(f: Fine)
+    + waiveFine(f: Fine): boolean
+    + payFine(f: Fine): boolean
     + viewBookReservations(isbn: String): Reservation[]
 }
 
@@ -35,15 +39,24 @@ class ReminderScheduler {
     + checkExpiredHolds(today: Date)
 }
 
-class EmailSender {
+interface NotificationSender {
     + sendTo(to: String, message: String)
+}
+
+class EmailAdapter {
+    + sendTo(to: String, message: String)
+}
+
+class EmailService {
+    - fromAddress: String
+    + deliver(mail)
 }
 
 class Catalog {
     + search(title: String): Book[]
     + findCopy(barcode: String): Copy
     + findBook(isbn: String): Book
-    + addBook(title: String, isbn: String, author: String)
+    + addBook(title: String, isbn: String, author: String): Book
     + findOverdueLoans(today: Date): Loan[]
     + findExpiredHolds(today: Date): Reservation[]
 }
@@ -78,7 +91,7 @@ class Book {
     + findAvailableCopy(): Copy
     + edit(title: String, author: String)
     + canBeWithdrawn(): boolean
-    + withdraw()
+    + withdraw(): boolean
 }
 
 interface HoldObserver {
@@ -94,7 +107,9 @@ class Student {
     - studentId: int
     - email: String
     + getLoans(): Loan[]
+    + addLoan(l: Loan)
     + getReservations(): Reservation[]
+    + addReservation(r: Reservation)
     + getFines(): Fine[]
     + getEmail(): String
 }
@@ -122,11 +137,12 @@ class Copy {
     + isAvailable(): boolean
     + lendTo(s: Student, dueDate: Date): Loan
     + currentLoan(): Loan
-    + markDamaged()
+    + markDamaged(): boolean
     + canLendTo(s: Student): boolean
     + isInUse(): boolean
     + getBook(): Book
     + getStatus(): String
+    + activeHold(): Reservation
 }
 
 class Loan {
@@ -137,6 +153,7 @@ class Loan {
     + isOverdue(today: Date): boolean
     + daysLate(today: Date): int
     + createFine(amount: double): Fine
+    + getFine(): Fine
     + getStudent(): Student
 }
 
@@ -144,11 +161,20 @@ class Fine {
     - amount: double
     - paid: boolean
     - waived: boolean
-    + waive()
-    + pay()
+    + getAmount(): double
+    + isPaid(): boolean
+    + isWaived(): boolean
+    + isSettled(): boolean
+    + waive(): boolean
+    + pay(): boolean
 }
 
 
+
+LibraryRenderer "1" -- "1" StudentController
+LibraryRenderer "1" -- "1" CirculationController
+LibraryRenderer "1" -- "1" CollectionController
+LibraryRenderer ..> LibrarySettings
 
 StudentController "1" -- "1" Catalog
 CirculationController "1" -- "1" Catalog
@@ -165,7 +191,9 @@ StudentController ..> Book
 CollectionController ..> Copy
 CirculationController ..> Copy
 
-ReminderScheduler "1" -- "1" EmailSender
+ReminderScheduler "1" -- "1" NotificationSender
+NotificationSender <|.. EmailAdapter
+EmailAdapter "1" -- "1" EmailService
 ReminderScheduler "1" -- "1" Catalog
 ReminderScheduler "1" -- "1" LibrarySettings
 ReminderScheduler ..> Loan
@@ -173,11 +201,13 @@ ReminderScheduler ..> Reservation
 
 Catalog "1" *-- "0..*" Book
 Catalog ..> Copy
+Catalog "1" -- "1" HoldObserver
 
 Book "1" -- "0..* {ordered}" Reservation : waitingLine
 Book --> "0..*" HoldObserver : observers
 HoldObserver <|.. HoldNotifier
 HoldNotifier ..> Reservation
+HoldNotifier "1" -- "1" NotificationSender
 Book "1" *-- "0..*" Copy : has
 Reservation "0..1" -- "0..1" Copy : holds
 
