@@ -22,11 +22,9 @@ Loan.createFine(amount) is empty. Import Fine from ./Fine.js; initialize this.fi
 
 The corrected controller calculates the amount and calls createFine BEFORE closing a late loan. If no fine is returned, it throws an integration error and leaves the loan open; no hold or notification occurs. This exposes the stub rather than recording a fine-free late return. The controller relies on Loan to own the association; it does not create Fine itself. Loan.daysLate(today) and isOverdue(today) must remain usable before closing.
 
-## Date policy — blocker for Erion
+## Reminder deduplication
 
-Add LibrarySettings.isSameDay(first, second), comparing local calendar year, month and day. The scheduler delegates reminder deduplication to it and stores a copy of the date. No date normalization or calendar comparison remains in the scheduler. The test helper temporarily supplies this method; it is not present in production settings yet.
-
-Loan.daysLate() currently contains date arithmetic outside LibrarySettings. Move that arithmetic to a settings method with the same calendar-day semantics and have Loan delegate, preserving Loan.daysLate(today). Review expiry comparison in Catalog/Reservation for the same requirement when those classes arrive. These are owner changes, not implemented here.
+The scheduler compares local calendar-day strings in its own reminder record. It does not require LibrarySettings.isSameDay() or changes to Erion's settings/date interfaces. LibrarySettings continues to supply loan periods, hold periods and fine calculations.
 
 ## Return contract and UI — Dren / team
 
@@ -36,7 +34,7 @@ Copy.currentLoan() must exclude closed loans; getBook() returns its Book. Copy a
 
 ## Diagram updates — Erion
 
-Update the shared class diagram and SVG: NotificationSender Target; EmailAdapter extends it and wraps EmailService; ReminderScheduler and HoldNotifier depend on NotificationSender; Book owns HoldObserver subscriptions; HoldNotifier implements HoldObserver. Remove direct controller → EmailSender/HoldNotifier delivery associations. Add LibrarySettings.isSameDay(), Loan.getFine(), and Fine lifecycle query/boolean methods. The return diagram distinguishes implemented controller calls from pending owner contracts.
+Update the shared class diagram and SVG: NotificationSender Target; EmailAdapter extends it and wraps EmailService; ReminderScheduler and HoldNotifier depend on NotificationSender; Book owns HoldObserver subscriptions; HoldNotifier implements HoldObserver. Remove direct controller → EmailSender/HoldNotifier delivery associations. Add Loan.getFine(), and Fine lifecycle query/boolean methods. The return diagram distinguishes implemented controller calls from pending owner contracts.
 
 ## Validation and branch placement
 

@@ -45,7 +45,8 @@ export class ReminderScheduler {
     }
 
     wasRemindedToday(loan, today) {
+        const day = today.toDateString();
         return this.overdueNotices.some(entry =>
-            entry.loan === loan && this.settings.isSameDay(entry.day, today));
+            entry.loan === loan && entry.day.toDateString() === day);
     }
 }
