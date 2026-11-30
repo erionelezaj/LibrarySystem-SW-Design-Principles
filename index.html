@@ -1,21 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Library System</title>
-    <style>
-        body {
-            font-family: sans-serif;
-            margin: 20px;
-        }
-
-        section {
-            margin-bottom: 16px;
-        }
-
-        button {
-            margin: 2px;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <h1>Library System</h1>
@@ -30,7 +19,9 @@
 
     <div id="studentScreen">
         <h2>Student</h2>
-        <select id="studentSelect" aria-label="Student"></select>
+        <p class="hint">Search for a book and reserve it, or check your loans and fines.</p>
+        <label for="studentSelect">Logged in as:</label>
+        <select id="studentSelect"></select>
 
         <section>
             <h3>Search books</h3>
@@ -57,7 +48,9 @@
 
     <div id="deskScreen">
         <h2>Circulation Desk</h2>
-        <select id="deskStudentSelect" aria-label="Student at the circulation desk"></select>
+        <p class="hint">Scan a barcode to lend or return a copy. Fines are settled here.</p>
+        <label for="deskStudentSelect">Student at the desk:</label>
+        <select id="deskStudentSelect"></select>
 
         <section>
             <h3>Lend copy</h3>
@@ -87,6 +80,7 @@
 
     <div id="librarianScreen">
         <h2>Librarian</h2>
+        <p class="hint">Manage books and copies, and change the library rules.</p>
 
         <section>
             <h3>Add book</h3>

@@ -11,11 +11,16 @@ export class LibraryRenderer {
         return document.getElementById(id);
     }
 
-    showScreen(id) {
+    showScreen(id, buttonId) {
         this.el("studentScreen").style.display = "none";
         this.el("deskScreen").style.display = "none";
         this.el("librarianScreen").style.display = "none";
         this.el(id).style.display = "block";
+
+        this.el("btnStudent").className = "";
+        this.el("btnDesk").className = "";
+        this.el("btnLibrarian").className = "";
+        this.el(buttonId).className = "active";
         this.showMessage("");
     }
 
@@ -86,16 +91,16 @@ export class LibraryRenderer {
         this.el("fineRate").value = this.settings.fineRate;
 
         this.el("btnStudent").addEventListener("click", () => {
-            this.showScreen("studentScreen");
+            this.showScreen("studentScreen", "btnStudent");
             this.refreshStudent();
         });
 
         this.el("btnDesk").addEventListener("click", () => {
-            this.showScreen("deskScreen");
+            this.showScreen("deskScreen", "btnDesk");
         });
 
         this.el("btnLibrarian").addEventListener("click", () => {
-            this.showScreen("librarianScreen");
+            this.showScreen("librarianScreen", "btnLibrarian");
         });
 
         this.el("studentSelect").addEventListener("change", () => {
@@ -256,7 +261,7 @@ export class LibraryRenderer {
             this.showMessage("Settings saved");
         });
 
-        this.showScreen("studentScreen");
+        this.showScreen("studentScreen", "btnStudent");
         this.refreshStudent();
     }
 
